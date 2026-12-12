@@ -35,5 +35,18 @@ public class ProjectsEndpointTests(ApiFactory factory) : IClassFixture<ApiFactor
         Assert.Contains(list!, p => p.Name == "Alpha");
     }
 
+    [Fact]
+    public async Task Users_cannot_see_each_others_projects()
+    {
+        var alice = factory.CreateClient();
+        alice.Authorize((await alice.RegisterAsync("alice@example.com")).AccessToken);
+        await alice.PostAsJsonAsync("/api/projects", new { name = "Alice private" });
+
+        var bob = factory.CreateClient();
+        bob.Authorize((await bob.RegisterAsync("bob@example.com")).AccessToken);
+        var list = await bob.GetFromJsonAsync<List<ProjectResponse>>("/api/projects");
+        Assert.DoesNotContain(list!, p => p.Name == "Alice private");
+    }
+
     private sealed record ProjectResponse(Guid Id, string Name, int TaskCount);
 }

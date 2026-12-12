@@ -12,11 +12,12 @@ public sealed class EfProjectRepository(AppDbContext db) : IProjectRepository
         await db.SaveChangesAsync(ct);
     }
 
-    public Task<Project?> GetAsync(Guid id, CancellationToken ct = default) =>
-        db.Projects.Include(p => p.Tasks).FirstOrDefaultAsync(p => p.Id == id, ct);
+    public Task<Project?> GetAsync(Guid id, Guid ownerId, CancellationToken ct = default) =>
+        db.Projects.Include(p => p.Tasks).FirstOrDefaultAsync(p => p.Id == id && p.OwnerId == ownerId, ct);
 
-    public async Task<IReadOnlyList<ProjectSummary>> ListSummariesAsync(CancellationToken ct = default) =>
+    public async Task<IReadOnlyList<ProjectSummary>> ListSummariesAsync(Guid ownerId, CancellationToken ct = default) =>
         await db.Projects.AsNoTracking()
+            .Where(p => p.OwnerId == ownerId)
             .OrderBy(p => p.CreatedAtUtc)
             .Select(p => new ProjectSummary(p.Id, p.Name, p.Tasks.Count))
             .ToListAsync(ct);

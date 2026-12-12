@@ -13,6 +13,8 @@ using Microsoft.IdentityModel.Tokens;
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails();
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<IUserContext, HttpUserContext>();
 builder.Services.AddExceptionHandler<AppExceptionHandler>();
 builder.Services.AddApplication().AddInfrastructure(builder.Configuration);
 

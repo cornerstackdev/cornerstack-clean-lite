@@ -15,10 +15,10 @@ public sealed class InMemoryProjectRepository : IProjectRepository
         return Task.CompletedTask;
     }
 
-    public Task<Project?> GetAsync(Guid id, CancellationToken ct = default) =>
-        Task.FromResult(_store.GetValueOrDefault(id));
+    public Task<Project?> GetAsync(Guid id, Guid ownerId, CancellationToken ct = default) =>
+        Task.FromResult(_store.GetValueOrDefault(id) is { } p && p.OwnerId == ownerId ? p : null);
 
-    public Task<IReadOnlyList<ProjectSummary>> ListSummariesAsync(CancellationToken ct = default) =>
-        Task.FromResult<IReadOnlyList<ProjectSummary>>(_store.Values.OrderBy(p => p.CreatedAtUtc)
+    public Task<IReadOnlyList<ProjectSummary>> ListSummariesAsync(Guid ownerId, CancellationToken ct = default) =>
+        Task.FromResult<IReadOnlyList<ProjectSummary>>(_store.Values.Where(p => p.OwnerId == ownerId).OrderBy(p => p.CreatedAtUtc)
             .Select(p => new ProjectSummary(p.Id, p.Name, p.Tasks.Count)).ToList());
 }

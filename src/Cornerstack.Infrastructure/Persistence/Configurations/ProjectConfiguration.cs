@@ -11,6 +11,10 @@ public sealed class ProjectConfiguration : IEntityTypeConfiguration<Project>
         b.ToTable("projects");
         b.HasKey(p => p.Id);
         b.Property(p => p.Id).ValueGeneratedNever();
+        b.Property(p => p.OwnerId).IsRequired();
+        b.HasIndex(p => p.OwnerId);
+        // Deleting a user removes their projects.
+        b.HasOne<Cornerstack.Domain.Users.User>().WithMany().HasForeignKey(p => p.OwnerId).IsRequired().OnDelete(DeleteBehavior.Cascade);
         b.Property(p => p.Name).HasMaxLength(200).IsRequired();
         b.Property(p => p.CreatedAtUtc).IsRequired();
         b.HasIndex(p => p.CreatedAtUtc);

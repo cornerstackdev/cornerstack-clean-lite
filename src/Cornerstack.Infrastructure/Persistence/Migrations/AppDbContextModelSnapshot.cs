@@ -35,9 +35,14 @@ namespace Cornerstack.Infrastructure.Persistence.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
 
+                    b.Property<Guid>("OwnerId")
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
 
                     b.HasIndex("CreatedAtUtc");
+
+                    b.HasIndex("OwnerId");
 
                     b.ToTable("projects", (string)null);
                 });
@@ -89,6 +94,15 @@ namespace Cornerstack.Infrastructure.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("users", (string)null);
+                });
+
+            modelBuilder.Entity("Cornerstack.Domain.Projects.Project", b =>
+                {
+                    b.HasOne("Cornerstack.Domain.Users.User", null)
+                        .WithMany()
+                        .HasForeignKey("OwnerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Cornerstack.Domain.Projects.ProjectTask", b =>
