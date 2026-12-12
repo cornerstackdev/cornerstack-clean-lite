@@ -9,7 +9,7 @@ public sealed class ListProjectsHandler(IProjectRepository repository)
 {
     public async Task<IReadOnlyList<ProjectDto>> HandleAsync(ListProjectsQuery request, CancellationToken ct = default)
     {
-        var projects = await repository.ListAsync(ct);
-        return projects.Select(p => new ProjectDto(p.Id, p.Name, p.Tasks.Count)).ToList();
+        var projects = await repository.ListSummariesAsync(ct);
+        return projects.Select(p => new ProjectDto(p.Id, p.Name, p.TaskCount)).ToList();
     }
 }

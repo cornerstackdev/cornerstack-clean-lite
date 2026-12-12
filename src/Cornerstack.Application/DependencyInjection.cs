@@ -1,4 +1,5 @@
 using Cornerstack.Application.Abstractions;
+using Cornerstack.Application.Auth;
 using Cornerstack.Application.Projects;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -11,6 +12,8 @@ public static class DependencyInjection
         services.AddSingleton(TimeProvider.System);
         services.AddScoped<IHandler<CreateProjectCommand, ProjectDto>, CreateProjectHandler>();
         services.AddScoped<IHandler<ListProjectsQuery, IReadOnlyList<ProjectDto>>, ListProjectsHandler>();
+        services.AddScoped<IHandler<RegisterCommand, AuthResponse>, RegisterHandler>();
+        services.AddScoped<IHandler<LoginCommand, AuthResponse>, LoginHandler>();
         return services;
     }
 }
