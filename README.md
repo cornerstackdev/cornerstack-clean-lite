@@ -2,26 +2,21 @@
 
 A free, minimal Clean Architecture starter for **.NET 10**: Domain, Application, Infrastructure and Api layers, plain handlers (no MediatR), and a Projects/Tasks sample.
 
-> Status: JWT auth and PostgreSQL persistence are in. ADRs are next.
-
 ## Quick start
 ```bash
 git clone https://github.com/cornerstackdev/cornerstack-clean-lite.git
 cd cornerstack-clean-lite
 dotnet test
+dotnet user-secrets init --project src/Cornerstack.Api
+dotnet user-secrets set "Jwt:SigningKey" "$(openssl rand -hex 32)" --project src/Cornerstack.Api
 dotnet run --project src/Cornerstack.Api
 ```
-Without a database configured, the API uses an in-memory store, so tests and a first run need nothing installed. Then `GET /health`.
+You need the .NET 10 SDK, but no database: without a connection string the API uses an in-memory store. Then open `http://localhost:5143/health`. On Windows, run these commands in Git Bash or WSL.
 
 ## Authentication (JWT)
 `POST /api/auth/register` and `POST /api/auth/login` return a short-lived access token (15 minutes). `/api/projects` requires `Authorization: Bearer <token>`. Passwords are hashed with the ASP.NET Core Identity hasher.
 
-The API will not start without a signing key of at least 32 characters. Keep it out of source control:
-```bash
-dotnet user-secrets init --project src/Cornerstack.Api
-dotnet user-secrets set "Jwt:SigningKey" "$(openssl rand -hex 32)" --project src/Cornerstack.Api
-```
-In CI or containers, set `Jwt__SigningKey` from your secret store. Tests generate a throwaway key per run.
+The API will not start without a signing key of at least 32 characters. The quick start stores it in user-secrets, which keeps it out of source control. In CI or containers, set `Jwt__SigningKey` from your secret store. Tests generate a throwaway key per run.
 
 ## PostgreSQL
 Bring your own PostgreSQL 14+ and set the connection string (user-secrets or an environment variable, never in `appsettings`):
@@ -48,13 +43,14 @@ Dependencies point inward: Domain <- Application <- Infrastructure and Api.
 | | Lite (free) | Full kit |
 |---|---|---|
 | .NET 10 layers + sample feature | yes | yes |
-| Auth | JWT (access token) | JWT + rotating refresh tokens, Entra ID |
+| Auth | JWT (access token) | JWT + rotating refresh tokens |
 | Database | PostgreSQL | PostgreSQL and SQL Server |
 | Angular client | no | yes |
 | Docker, CI pipelines | no | yes |
-| ADRs, C4, AI rules | 3 ADRs | full set |
+| Decision records | [3](docs/adr) | 9 |
+| C4 diagrams, AI rules files | no | yes |
 
-**Get the full kit:** link coming soon.
+**Full kit:** coming soon.
 
 ## License
 MIT. See [LICENSE](LICENSE).
